@@ -78,7 +78,7 @@
             z-index: 10;
             background: transparent;
             border: none;
-            padding: 12px 0;
+            padding: 10px 0;
             pointer-events: none;
         }
 
@@ -91,11 +91,11 @@
         .marquee-track span {
             display: inline-block;
             color: #ffffff;
-            font-size: 13px;
+            font-size: 6.5px; /* Circa la metà rispetto a 13px */
             font-weight: 600;
-            letter-spacing: 2px;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            padding-right: 60px;
+            padding-right: 40px;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
         }
 
@@ -149,7 +149,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 12px 22px 12px;
+            padding: 0 6px 22px 6px;
             gap: 16px;
         }
 
@@ -161,8 +161,8 @@
             flex-wrap: nowrap; /* Obbliga tutti i nomi sulla stessa riga */
             width: 100%;
             max-width: 1000px;
-            gap: 6px;
-            padding: 0 4px;
+            gap: 4px;
+            padding: 0 2px;
         }
 
         .name-link {
@@ -170,9 +170,9 @@
             background: transparent;
             border: none;
             text-decoration: none;
-            font-size: clamp(7.5px, 2.3vw, 15px); /* Scalatura automatica per adattarsi alla larghezza dello schermo */
+            font-size: clamp(6px, 1.85vw, 13px); /* Ridotto per far stare tutti i nomi su una riga */
             font-weight: 800; /* Bold */
-            letter-spacing: 0.4px;
+            letter-spacing: 0;
             text-transform: uppercase;
             white-space: nowrap; /* Impedisce al singolo nome di andare a capo */
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
@@ -226,7 +226,7 @@
                 font-size: 72px;
             }
             .marquee-track span {
-                font-size: 15px;
+                font-size: 8px;
             }
             .names-row {
                 gap: 20px;
