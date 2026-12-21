@@ -17,28 +17,12 @@
             overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #000000;
-            --text-fallback-color: #d4af37;
+            --text-color: #d4af37;
         }
 
         .textured-text {
-            color: var(--text-fallback-color);
-            -webkit-text-fill-color: var(--text-fallback-color);
-            background-image: none;
-            background-repeat: repeat;
-            background-size: 300px 300px;
-            -webkit-background-clip: border-box;
-            background-clip: border-box;
-        }
-
-        body.has-texture .textured-text {
-            background-image: url('assets/texture.png');
-            background-repeat: repeat;
-            background-position: 0 0;
-            background-size: 300px 300px;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            color: transparent;
+            color: var(--text-color);
+            -webkit-text-fill-color: var(--text-color);
         }
 
         #entry-screen {
@@ -225,6 +209,25 @@
             transform: scale(1.04);
         }
 
+        .member-badge-img {
+            display: block;
+            max-height: clamp(18px, 3.6vw, 32px);
+            width: auto;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .name-link.is-image-replaced {
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .name-link.is-image-replaced:hover,
+        .name-link.is-image-replaced:active {
+            opacity: 1;
+            transform: none;
+        }
+
         .whatsapp-text-link {
             background: transparent;
             border: none;
@@ -290,6 +293,7 @@
             .next-live-banner { font-size: 12px; }
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
+            .member-badge-img { max-height: 38px; }
             .whatsapp-text-link { font-size: 13px; }
             footer { font-size: 13px; }
             .footer-ig-icon { width: 14px; height: 14px; }
@@ -320,8 +324,8 @@
             <div id="next-live-banner" class="next-live-banner textured-text"></div>
 
             <div class="names-row">
-                <a href="https://https://www.instagram.com/sebastianoscittarelli/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">SEBASTIANO SCITTARELLI</a>
-                <a href="https://www.instagram.com/lory.mick/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">LORENZO MIGNANELLI</a>
+                <a href="https://www.instagram.com/sebastianoscittarelli/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">SEBASTIANO SCITTARELLI</a>
+                <a href="https://www.instagram.com/lory.mick/" target="_blank" rel="noopener noreferrer" class="name-link textured-text" data-replace-image="assets/lore.png">LORENZO MIGNANELLI</a>
                 <a href="https://www.instagram.com/zamakazedjay/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">ZEDJAY</a>
                 <a href="https://www.instagram.com/ivoditraglia/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">IVO DI TRAGLIA</a>
             </div>
@@ -345,7 +349,7 @@
     <script>
         const PROSSIMO_LIVE = "";
 
-        // QUI imposti il colore di fallback quando assets/texture.png non esiste o non carica
+        // QUI imposti il colore di tutti i testi (il logo Instagram resta bianco)
         const COLORE_TESTI = "dorato";
 
         const PALETTE_COLORI = {
@@ -374,17 +378,30 @@
         };
 
         const coloreApplicato = PALETTE_COLORI[COLORE_TESTI] || PALETTE_COLORI.dorato;
-        document.documentElement.style.setProperty("--text-fallback-color", coloreApplicato);
-        document.body.style.setProperty("--text-fallback-color", coloreApplicato);
+        document.documentElement.style.setProperty("--text-color", coloreApplicato);
+        document.body.style.setProperty("--text-color", coloreApplicato);
 
-        const textureProbe = new Image();
-        textureProbe.onload = () => {
-            document.body.classList.add("has-texture");
-        };
-        textureProbe.onerror = () => {
-            document.body.classList.remove("has-texture");
-        };
-        textureProbe.src = "assets/texture.png";
+        // Se esiste il file in data-replace-image (es. assets/lore.png), disattiva il link e mostra solo l'immagine
+        document.querySelectorAll('.name-link[data-replace-image]').forEach((link) => {
+            const imgSrc = link.getAttribute('data-replace-image');
+            if (!imgSrc) return;
+
+            const probe = new Image();
+            probe.onload = () => {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.alt = link.textContent.trim();
+                img.className = 'member-badge-img';
+
+                link.textContent = '';
+                link.appendChild(img);
+                link.removeAttribute('href');
+                link.removeAttribute('target');
+                link.removeAttribute('rel');
+                link.classList.add('is-image-replaced');
+            };
+            probe.src = imgSrc;
+        });
 
         const nextLiveEl = document.getElementById('next-live-banner');
         if (PROSSIMO_LIVE.trim() !== "") {
@@ -480,3 +497,4 @@
 
 </body>
 </html>
+```[cite: 5]
