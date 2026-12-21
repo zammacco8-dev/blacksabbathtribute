@@ -20,6 +20,27 @@
             background-color: #000000;
         }
 
+        /* Classe di utilità per fondere il testo con la texture dorata in loop */
+        .textured-text {
+            background-image: url('assets/texture.png');
+            background-size: 300px 300px; /* Dimensione di ripetizione per far risaltare i dettagli scrostati */
+            background-repeat: repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            /* Fallback nel caso in cui assets/texture.png non sia presente: sfumatura dorata calda */
+            --fallback-color: #d4af37;
+            text-shadow: 0 0 1px rgba(212, 175, 55, 0.25);
+            /* Animazione opzionale sottile di micro-movimento del pattern per un effetto vivo */
+            animation: texture-drift 120s linear infinite;
+        }
+
+        @keyframes texture-drift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
         /* Schermata iniziale (Overlay scuro) */
         #entry-screen {
             position: fixed;
@@ -46,14 +67,14 @@
         }
 
         .entry-title {
-            color: #ffffff; /* Scritta bianca */
             font-size: 56px;
             font-weight: 900;
             letter-spacing: 12px;
             text-transform: uppercase;
-            text-shadow: 0 0 25px rgba(255, 255, 255, 0.35);
             user-select: none;
             animation: pulse 2.5s infinite ease-in-out;
+            /* Applica texture dorata */
+            display: inline-block;
         }
 
         @keyframes pulse {
@@ -62,7 +83,7 @@
                 transform: scale(1);
             }
             50% {
-                opacity: 0.65;
+                opacity: 0.7;
                 transform: scale(0.97);
             }
         }
@@ -106,13 +127,11 @@
 
         .marquee-track span {
             display: inline-block;
-            color: #ffffff;
             font-size: 6.5px;
             font-weight: 600;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             padding-right: 40px;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
         }
 
         @keyframes marquee-scroll {
@@ -169,16 +188,14 @@
             gap: 16px;
         }
 
-        /* Scritta lampeggiante prossimo live (visibile solo se compilata nello script) */
+        /* Scritta lampeggiante prossimo live */
         .next-live-banner {
             display: none;
-            color: #ffffff;
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 2px;
             text-transform: uppercase;
             text-align: center;
-            text-shadow: 0 0 10px rgba(255, 110, 20, 0.7), 0 2px 6px rgba(0, 0, 0, 0.95);
             animation: live-blink 1.4s ease-in-out infinite;
         }
 
@@ -191,7 +208,7 @@
                 opacity: 1;
             }
             50% {
-                opacity: 0.2;
+                opacity: 0.3;
             }
         }
 
@@ -208,7 +225,6 @@
         }
 
         .name-link {
-            color: #ffffff;
             background: transparent;
             border: none;
             text-decoration: none;
@@ -217,27 +233,24 @@
             letter-spacing: 0;
             text-transform: uppercase;
             white-space: nowrap;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
             -webkit-tap-highlight-color: transparent;
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
         .name-link:active,
         .name-link:hover {
-            opacity: 0.75;
+            opacity: 0.8;
             transform: scale(1.04);
         }
 
-        /* Testo provvisorio WhatsApp */
+        /* Testo WhatsApp */
         .whatsapp-text-link {
-            color: #ffffff;
             background: transparent;
             border: none;
             text-decoration: none;
             font-size: 12px;
             font-weight: 500;
             letter-spacing: 1.5px;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
             padding: 4px 10px;
             -webkit-tap-highlight-color: transparent;
             transition: opacity 0.2s ease;
@@ -245,7 +258,7 @@
 
         .whatsapp-text-link:active,
         .whatsapp-text-link:hover {
-            opacity: 0.7;
+            opacity: 0.8;
         }
 
         /* Barra a piè di pagina */
@@ -258,18 +271,18 @@
             align-items: center;
             gap: 7px;
             padding: 12px 10px 18px 10px;
-            color: rgba(255, 255, 255, 0.85);
             font-size: 12px;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(0, 0, 0, 0.65);
         }
 
+        /* Il logo di Instagram rimane esplicitamente bianco */
         .footer-ig-link {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #ffffff;
+            color: #ffffff !important; /* Forza il bianco */
             background: transparent;
             border: none;
             outline: none;
@@ -288,7 +301,7 @@
             width: 13px;
             height: 13px;
             display: block;
-            fill: currentColor;
+            fill: #ffffff !important; /* Forza il bianco */
         }
 
         /* Adattamento per schermi più grandi (Desktop/Tablet) */
@@ -327,7 +340,7 @@
 
     <!-- Schermata iniziale per sbloccare l'audio -->
     <div id="entry-screen">
-        <div class="entry-title">NIB</div>
+        <div class="entry-title textured-text">NIB</div>
     </div>
 
     <!-- Traccia audio in loop -->
@@ -336,10 +349,10 @@
     </audio>
 
     <main class="hero-container">
-        <!-- Fascia scorrevole in loop (il testo viene gestito dallo script sotto: inseriscilo una sola volta) -->
+        <!-- Fascia scorrevole in loop -->
         <div class="marquee-bar">
             <div class="marquee-track" id="marquee-track">
-                <span id="marquee-text">I NIB TORNANO LIVE CON UNA NUOVA FORMAZIONE • SEGUICI PER SCOPRIRE I PROSSIMI LIVE SHOWS •</span>
+                <span id="marquee-text" class="textured-text">I NIB TORNANO LIVE CON UNA NUOVA FORMAZIONE • SEGUICI PER SCOPRIRE I PROSSIMI LIVE SHOWS •</span>
             </div>
         </div>
 
@@ -352,19 +365,19 @@
         <!-- Sezione Prossimo Live, Nomi e Contatto WhatsApp -->
         <div class="bottom-content">
             
-            <!-- Banner lampeggiante prossimo live (gestito da CONFIG_PROSSIMO_LIVE nello script) -->
-            <div id="next-live-banner" class="next-live-banner"></div>
+            <!-- Banner lampeggiante prossimo live -->
+            <div id="next-live-banner" class="next-live-banner textured-text"></div>
 
-            <!-- 4 Nomi su una riga giustificata (sostituisci gli URL negli href) -->
+            <!-- 4 Nomi su una riga giustificata -->
             <div class="names-row">
-                <a href="https://www.instagram.com/TUO_PROFILO_1" target="_blank" rel="noopener noreferrer" class="name-link">SEBASTIANO SCITTARELLI</a>
-                <a href="https://www.instagram.com/TUO_PROFILO_2" target="_blank" rel="noopener noreferrer" class="name-link">LORENZO MIGNANELLI</a>
-                <a href="https://www.instagram.com/TUO_PROFILO_3" target="_blank" rel="noopener noreferrer" class="name-link">ZEDJAY</a>
-                <a href="https://www.instagram.com/TUO_PROFILO_4" target="_blank" rel="noopener noreferrer" class="name-link">IVO DI TRAGLIA</a>
+                <a href="https://www.instagram.com/TUO_PROFILO_1" target="_blank" rel="noopener noreferrer" class="name-link textured-text">SEBASTIANO SCITTARELLI</a>
+                <a href="https://www.instagram.com/TUO_PROFILO_2" target="_blank" rel="noopener noreferrer" class="name-link textured-text">LORENZO MIGNANELLI</a>
+                <a href="https://www.instagram.com/TUO_PROFILO_3" target="_blank" rel="noopener noreferrer" class="name-link textured-text">ZEDJAY</a>
+                <a href="https://www.instagram.com/TUO_PROFILO_4" target="_blank" rel="noopener noreferrer" class="name-link textured-text">IVO DI TRAGLIA</a>
             </div>
 
-            <!-- Link WhatsApp provvisorio (sostituisci il numero includendo il prefisso 39 senza il +) -->
-            <a href="https://wa.me/39XXXXXXXXXX" target="_blank" rel="noopener noreferrer" class="whatsapp-text-link">
+            <!-- Link WhatsApp provvisorio -->
+            <a href="https://wa.me/39XXXXXXXXXX" target="_blank" rel="noopener noreferrer" class="whatsapp-text-link textured-text">
                 Contattaci su whatsapp
             </a>
 
@@ -372,13 +385,13 @@
 
         <!-- Barra a piè di pagina -->
         <footer>
-            <span>NIB</span>
+            <span class="textured-text">NIB</span>
             <a href="https://www.instagram.com/TUO_PROFILO_BAND" target="_blank" rel="noopener noreferrer" class="footer-ig-link" aria-label="Instagram NIB">
                 <svg class="footer-ig-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/>
                 </svg>
             </a>
-            <span>| Black Sabbath tribute band</span>
+            <span class="textured-text">| Black Sabbath tribute band</span>
         </footer>
     </main>
 
@@ -388,7 +401,6 @@
            Inserisci il testo tra le virgolette per far comparire
            la scritta lampeggiante sopra i 4 nomi.
            Lascia "" (vuoto) per tenerla nascosta.
-           Esempio: const PROSSIMO_LIVE = "NEXT LIVE: 24 DICEMBRE • NOME LOCALE • CITTÀ";
         ========================================================= */
         const PROSSIMO_LIVE = "";
 
@@ -399,7 +411,7 @@
         }
 
         /* =========================================================
-           DUPLICAZIONE AUTOMATICA MARQUEE (Scrivi il testo 1 sola volta nell'HTML)
+           DUPLICAZIONE AUTOMATICA MARQUEE
         ========================================================= */
         const marqueeTrack = document.getElementById('marquee-track');
         const marqueeText = document.getElementById('marquee-text');
