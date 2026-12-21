@@ -153,6 +153,18 @@
             flex-direction: column;
             justify-content: flex-end;
             align-items: center;
+            transition: filter 0.65s ease, opacity 0.65s ease;
+        }
+
+        body.bio-open .hero-container {
+            filter: blur(5px) brightness(0.16);
+            opacity: 0.32;
+            pointer-events: none;
+        }
+
+        body.bio-open .marquee-bar {
+            opacity: 0.15;
+            transition: opacity 0.65s ease;
         }
 
         .vignette-overlay {
@@ -248,21 +260,39 @@
             user-select: none;
         }
 
-        .whatsapp-text-link {
+        .actions-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            gap: clamp(14px, 3vw, 36px);
+            padding: 0 2px;
+        }
+
+        .whatsapp-text-link,
+        .biography-trigger {
             background: transparent;
             border: none;
             text-decoration: none;
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 1.5px;
-            padding: 4px 10px;
+            font-family: inherit;
+            font-size: clamp(10px, 2.3vw, 13px);
+            font-weight: 600;
+            letter-spacing: clamp(0.8px, 0.35vw, 1.8px);
+            text-transform: uppercase;
+            padding: 4px 2px;
+            white-space: nowrap;
+            cursor: pointer;
             -webkit-tap-highlight-color: transparent;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
         .whatsapp-text-link:active,
-        .whatsapp-text-link:hover {
-            opacity: 0.8;
+        .whatsapp-text-link:hover,
+        .biography-trigger:active,
+        .biography-trigger:hover {
+            opacity: 0.78;
+            transform: scale(1.03);
         }
 
         footer {
@@ -307,6 +337,73 @@
             fill: #ffffff !important;
         }
 
+        /* Overlay biografia: niente sfondo, niente bordi, testo libero */
+        #biography-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(28px, 7vh, 72px) clamp(20px, 7vw, 64px);
+            background: rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+            overflow-y: auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #biography-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .biography-content {
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            transform: translateY(10px);
+            transition: transform 0.65s ease;
+        }
+
+        #biography-overlay.active .biography-content {
+            transform: translateY(0);
+        }
+
+        .biography-heading {
+            font-size: clamp(14px, 2.4vw, 20px);
+            font-weight: 800;
+            letter-spacing: clamp(4px, 1vw, 8px);
+            text-transform: uppercase;
+            margin-bottom: clamp(18px, 3.5vh, 30px);
+        }
+
+        .biography-text {
+            font-size: clamp(13px, 2.1vw, 17px);
+            font-weight: 400;
+            line-height: 1.85;
+            letter-spacing: 0.6px;
+            white-space: pre-line;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
+        }
+
+        .biography-close-hint {
+            margin-top: clamp(24px, 4vh, 38px);
+            font-size: clamp(9px, 1.5vw, 11px);
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            opacity: 0.65;
+        }
+
         @media (min-width: 768px) {
             .entry-title { font-size: 72px; }
             .marquee-track span { font-size: 8px; }
@@ -314,7 +411,8 @@
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
             .member-badge-img { max-width: 170px; max-height: 34px; }
-            .whatsapp-text-link { font-size: 13px; }
+            .whatsapp-text-link,
+            .biography-trigger { font-size: 13px; letter-spacing: 1.8px; }
             footer { font-size: 13px; }
             .footer-ig-icon { width: 14px; height: 14px; }
         }
@@ -350,9 +448,14 @@
                 <a href="https://www.instagram.com/ivoditraglia/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">IVO DI TRAGLIA</a>
             </div>
 
-            <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" class="whatsapp-text-link textured-text">
-                Contattaci su whatsapp
-            </a>
+            <div class="actions-row">
+                <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" class="whatsapp-text-link textured-text">
+                    Contattaci su whatsapp
+                </a>
+                <button type="button" id="biography-btn" class="biography-trigger textured-text" aria-expanded="false" aria-controls="biography-overlay">
+                    BIOGRAPHY
+                </button>
+            </div>
         </div>
 
         <footer>
@@ -366,8 +469,21 @@
         </footer>
     </main>
 
+    <section id="biography-overlay" aria-hidden="true">
+        <div class="biography-content">
+            <h2 class="biography-heading textured-text">BIOGRAPHY</h2>
+            <p id="biography-text" class="biography-text textured-text"></p>
+            <div class="biography-close-hint textured-text">Tocca per chiudere</div>
+        </div>
+    </section>
+
     <script>
         const PROSSIMO_LIVE = "";
+
+        // QUI inserisci la biografia del gruppo (puoi usare \n\n per andare a capo)
+        const BIOGRAFIA_GRUPPO = `I NIB nascono per rendere omaggio al suono oscuro, monumentale e primordiale dei Black Sabbath, riportando sul palco l'energia dei riff che hanno forgiato l'heavy metal.
+
+Con una nuova formazione, la band affronta il repertorio storico con rispetto filologico e tiro live, trasformando ogni concerto in un rituale denso di volumi, dinamica e atmosfera.`;
 
         // QUI imposti il colore di tutti i testi (il logo Instagram resta bianco)
         const COLORE_TESTI = "dorato";
@@ -400,6 +516,12 @@
         const coloreApplicato = PALETTE_COLORI[COLORE_TESTI] || PALETTE_COLORI.dorato;
         document.documentElement.style.setProperty("--text-color", coloreApplicato);
         document.body.style.setProperty("--text-color", coloreApplicato);
+
+        // Inserisce la biografia dal codice
+        const biographyTextEl = document.getElementById('biography-text');
+        if (biographyTextEl) {
+            biographyTextEl.textContent = BIOGRAFIA_GRUPPO.trim();
+        }
 
         // Se esiste assets/lore.png, sostituisce l'intero <a> del secondo nome con uno <span> non cliccabile
         document.querySelectorAll('.name-link[data-replace-image]').forEach((link) => {
@@ -501,16 +623,107 @@
 
         const entryScreen = document.getElementById('entry-screen');
         const bgAudio = document.getElementById('bg-audio');
+        let hasEntered = false;
+        let shouldResumeOnReturn = false;
 
-        entryScreen.addEventListener('click', () => {
+        function stopAudio(resetTime = false) {
+            if (!bgAudio.paused) {
+                bgAudio.pause();
+            }
+            if (resetTime) {
+                try {
+                    bgAudio.currentTime = 0;
+                } catch (_) {}
+            }
+        }
+
+        function playAudio() {
             bgAudio.play().catch(error => {
                 console.log("Riproduzione audio bloccata dal browser:", error);
             });
+        }
+
+        entryScreen.addEventListener('click', () => {
+            hasEntered = true;
+            shouldResumeOnReturn = true;
+            playAudio();
             entryScreen.classList.add('hidden');
             if (!embersActive) {
                 embersActive = true;
                 initEmbers(28);
                 animateEmbers();
+            }
+        });
+
+        // Ferma l'MP3 quando si esce dalla pagina o si cambia scheda (inclusa webview Instagram)
+        function handlePageExit() {
+            if (!bgAudio.paused) {
+                shouldResumeOnReturn = true;
+            }
+            stopAudio(false);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                handlePageExit();
+            } else if (hasEntered && shouldResumeOnReturn && !document.body.classList.contains('bio-open')) {
+                playAudio();
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            shouldResumeOnReturn = false;
+            stopAudio(true);
+        }, { capture: true });
+
+        window.addEventListener('freeze', () => {
+            handlePageExit();
+        }, { capture: true });
+
+        window.addEventListener('beforeunload', () => {
+            shouldResumeOnReturn = false;
+            stopAudio(true);
+        });
+
+        // Ferma subito anche al click su link esterni (WhatsApp / Instagram)
+        document.querySelectorAll('a[href]').forEach((link) => {
+            link.addEventListener('click', () => {
+                shouldResumeOnReturn = false;
+                stopAudio(false);
+            });
+        });
+
+        // Gestione overlay BIOGRAPHY
+        const biographyBtn = document.getElementById('biography-btn');
+        const biographyOverlay = document.getElementById('biography-overlay');
+
+        function openBiography() {
+            document.body.classList.add('bio-open');
+            biographyOverlay.classList.add('active');
+            biographyOverlay.setAttribute('aria-hidden', 'false');
+            biographyBtn.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeBiography() {
+            document.body.classList.remove('bio-open');
+            biographyOverlay.classList.remove('active');
+            biographyOverlay.setAttribute('aria-hidden', 'true');
+            biographyBtn.setAttribute('aria-expanded', 'false');
+            if (hasEntered && !document.hidden && shouldResumeOnReturn) {
+                playAudio();
+            }
+        }
+
+        biographyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openBiography();
+        });
+
+        biographyOverlay.addEventListener('click', closeBiography);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.body.classList.contains('bio-open')) {
+                closeBiography();
             }
         });
     </script>
