@@ -33,17 +33,12 @@
         body.has-texture .textured-text {
             background-image: url('assets/texture.png');
             background-repeat: repeat;
+            background-position: 0 0;
             background-size: 300px 300px;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: transparent;
-            animation: texture-drift 120s linear infinite;
-        }
-
-        @keyframes texture-drift {
-            0% { background-position: 0% 0%; }
-            100% { background-position: 100% 100%; }
         }
 
         #entry-screen {
