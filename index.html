@@ -186,11 +186,17 @@
             flex-wrap: nowrap;
             width: 100%;
             max-width: 1000px;
-            gap: 4px;
+            gap: 6px;
             padding: 0 2px;
         }
 
-        .name-link {
+        .name-link,
+        .name-badge-slot {
+            flex: 0 1 auto;
+            min-width: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             background: transparent;
             border: none;
             text-decoration: none;
@@ -211,21 +217,13 @@
 
         .member-badge-img {
             display: block;
-            max-height: clamp(18px, 3.6vw, 32px);
             width: auto;
+            height: auto;
+            max-width: clamp(44px, 18vw, 130px);
+            max-height: clamp(14px, 3vw, 28px);
             object-fit: contain;
             pointer-events: none;
-        }
-
-        .name-link.is-image-replaced {
-            pointer-events: none;
-            cursor: default;
-        }
-
-        .name-link.is-image-replaced:hover,
-        .name-link.is-image-replaced:active {
-            opacity: 1;
-            transform: none;
+            user-select: none;
         }
 
         .whatsapp-text-link {
@@ -293,7 +291,7 @@
             .next-live-banner { font-size: 12px; }
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
-            .member-badge-img { max-height: 38px; }
+            .member-badge-img { max-width: 170px; max-height: 34px; }
             .whatsapp-text-link { font-size: 13px; }
             footer { font-size: 13px; }
             .footer-ig-icon { width: 14px; height: 14px; }
@@ -381,24 +379,24 @@
         document.documentElement.style.setProperty("--text-color", coloreApplicato);
         document.body.style.setProperty("--text-color", coloreApplicato);
 
-        // Se esiste il file in data-replace-image (es. assets/lore.png), disattiva il link e mostra solo l'immagine
+        // Se esiste assets/lore.png, sostituisce l'intero <a> del secondo nome con uno <span> non cliccabile
         document.querySelectorAll('.name-link[data-replace-image]').forEach((link) => {
             const imgSrc = link.getAttribute('data-replace-image');
             if (!imgSrc) return;
 
+            const label = link.textContent.trim();
             const probe = new Image();
             probe.onload = () => {
+                const slot = document.createElement('span');
+                slot.className = 'name-badge-slot';
+
                 const img = document.createElement('img');
                 img.src = imgSrc;
-                img.alt = link.textContent.trim();
+                img.alt = label;
                 img.className = 'member-badge-img';
 
-                link.textContent = '';
-                link.appendChild(img);
-                link.removeAttribute('href');
-                link.removeAttribute('target');
-                link.removeAttribute('rel');
-                link.classList.add('is-image-replaced');
+                slot.appendChild(img);
+                link.replaceWith(slot);
             };
             probe.src = imgSrc;
         });
