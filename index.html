@@ -20,6 +20,53 @@
             background-color: #000000;
         }
 
+        /* Schermata iniziale (Overlay scuro) */
+        #entry-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background-color: rgba(0, 0, 0, 0.96); /* Quasi completamente nero */
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #entry-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .entry-title {
+            color: #d4af37; /* Oro scuro in linea con il logo */
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.35);
+            user-select: none;
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.65;
+                transform: scale(0.97);
+            }
+        }
+
         /* Contenitore principale con background adattivo */
         .hero-container {
             position: relative;
@@ -136,6 +183,9 @@
 
         /* Adattamento per schermi più grandi (Desktop/Tablet) */
         @media (min-width: 768px) {
+            .entry-title {
+                font-size: 72px;
+            }
             .icons-row {
                 gap: 32px;
             }
@@ -153,6 +203,16 @@
     </style>
 </head>
 <body>
+
+    <!-- Schermata iniziale per sbloccare l'audio -->
+    <div id="entry-screen">
+        <div class="entry-title">NIB</div>
+    </div>
+
+    <!-- Traccia audio in loop -->
+    <audio id="bg-audio" loop preload="auto">
+        <source src="assets/soundtrack.mp3" type="audio/mpeg">
+    </audio>
 
     <main class="hero-container">
         <!-- Livello Vignettatura -->
@@ -189,6 +249,18 @@
             NIB | Black Sabbath tribute band
         </footer>
     </main>
+
+    <script>
+        const entryScreen = document.getElementById('entry-screen');
+        const bgAudio = document.getElementById('bg-audio');
+
+        entryScreen.addEventListener('click', () => {
+            bgAudio.play().catch(error => {
+                console.log("Riproduzione audio bloccata dal browser:", error);
+            });
+            entryScreen.classList.add('hidden');
+        });
+    </script>
 
 </body>
 </html>
