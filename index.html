@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>NIB | Black Sabbath Tribute Band</title>
     <style>
-        /* Reset base */
         * {
             margin: 0;
             padding: 0;
@@ -15,24 +14,30 @@
         html, body {
             width: 100%;
             height: 100%;
-            overflow: hidden; /* Evita scroll indesiderati su smartphone */
+            overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #000000;
+            --text-fallback-color: #d4af37;
         }
 
-        /* Classe di utilità per fondere il testo con la texture dorata in loop */
         .textured-text {
-            background-image: url('assets/texture.png');
-            background-size: 300px 300px; /* Dimensione di ripetizione per far risaltare i dettagli scrostati */
+            color: var(--text-fallback-color);
+            -webkit-text-fill-color: var(--text-fallback-color);
+            background-image: none;
             background-repeat: repeat;
+            background-size: 300px 300px;
+            -webkit-background-clip: border-box;
+            background-clip: border-box;
+        }
+
+        body.has-texture .textured-text {
+            background-image: url('assets/texture.png');
+            background-repeat: repeat;
+            background-size: 300px 300px;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: transparent;
-            /* Fallback nel caso in cui assets/texture.png non sia presente: sfumatura dorata calda */
-            --fallback-color: #d4af37;
-            text-shadow: 0 0 1px rgba(212, 175, 55, 0.25);
-            /* Animazione opzionale sottile di micro-movimento del pattern per un effetto vivo */
             animation: texture-drift 120s linear infinite;
         }
 
@@ -41,7 +46,6 @@
             100% { background-position: 100% 100%; }
         }
 
-        /* Schermata iniziale (Overlay scuro) */
         #entry-screen {
             position: fixed;
             top: 0;
@@ -49,7 +53,7 @@
             width: 100%;
             height: 100vh;
             height: 100dvh;
-            background-color: rgba(0, 0, 0, 0.96); /* Quasi completamente nero */
+            background-color: rgba(0, 0, 0, 0.96);
             z-index: 9999;
             display: flex;
             flex-direction: column;
@@ -72,9 +76,8 @@
             letter-spacing: 12px;
             text-transform: uppercase;
             user-select: none;
-            animation: pulse 2.5s infinite ease-in-out;
-            /* Applica texture dorata */
             display: inline-block;
+            animation: pulse 2.5s infinite ease-in-out;
         }
 
         @keyframes pulse {
@@ -88,7 +91,6 @@
             }
         }
 
-        /* Canvas per effetto faville (embers) */
         #embers-canvas {
             position: fixed;
             top: 0;
@@ -99,7 +101,6 @@
             z-index: 2;
         }
 
-        /* Fascia testo scorrevole in loop in alto */
         .marquee-bar {
             position: fixed;
             top: 0;
@@ -114,7 +115,6 @@
             cursor: default;
         }
 
-        /* Pausa scorrimento al passaggio del mouse */
         .marquee-bar:hover .marquee-track {
             animation-play-state: paused;
         }
@@ -135,20 +135,15 @@
         }
 
         @keyframes marquee-scroll {
-            0% {
-                transform: translateX(0%);
-            }
-            100% {
-                transform: translateX(-50%);
-            }
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
         }
 
-        /* Contenitore principale con background adattivo */
         .hero-container {
             position: relative;
             width: 100%;
             height: 100vh;
-            height: 100dvh; /* Adattamento dinamico per barre del browser mobile */
+            height: 100dvh;
             background-image: url('assets/background.png');
             background-position: center center;
             background-repeat: no-repeat;
@@ -159,7 +154,6 @@
             align-items: center;
         }
 
-        /* Vignettatura scura sopra l'immagine di sfondo */
         .vignette-overlay {
             position: absolute;
             top: 0;
@@ -176,7 +170,6 @@
             z-index: 1;
         }
 
-        /* Area contenuti in basso */
         .bottom-content {
             position: relative;
             z-index: 3;
@@ -188,7 +181,6 @@
             gap: 16px;
         }
 
-        /* Scritta lampeggiante prossimo live */
         .next-live-banner {
             display: none;
             font-size: 10px;
@@ -204,15 +196,10 @@
         }
 
         @keyframes live-blink {
-            0%, 100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.3;
-            }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
         }
 
-        /* Lista dei 4 nomi su una singola linea orizzontale giustificata e adattiva */
         .names-row {
             display: flex;
             justify-content: space-between;
@@ -243,7 +230,6 @@
             transform: scale(1.04);
         }
 
-        /* Testo WhatsApp */
         .whatsapp-text-link {
             background: transparent;
             border: none;
@@ -261,7 +247,6 @@
             opacity: 0.8;
         }
 
-        /* Barra a piè di pagina */
         footer {
             position: relative;
             z-index: 3;
@@ -277,12 +262,12 @@
             background: rgba(0, 0, 0, 0.65);
         }
 
-        /* Il logo di Instagram rimane esplicitamente bianco */
         .footer-ig-link {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #ffffff !important; /* Forza il bianco */
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
             background: transparent;
             border: none;
             outline: none;
@@ -301,74 +286,44 @@
             width: 13px;
             height: 13px;
             display: block;
-            fill: #ffffff !important; /* Forza il bianco */
+            fill: #ffffff !important;
         }
 
-        /* Adattamento per schermi più grandi (Desktop/Tablet) */
         @media (min-width: 768px) {
-            .entry-title {
-                font-size: 72px;
-            }
-            .marquee-track span {
-                font-size: 8px;
-            }
-            .next-live-banner {
-                font-size: 12px;
-            }
-            .names-row {
-                gap: 20px;
-                padding: 0 20px;
-            }
-            .name-link {
-                font-size: 15px;
-                letter-spacing: 1px;
-            }
-            .whatsapp-text-link {
-                font-size: 13px;
-            }
-            footer {
-                font-size: 13px;
-            }
-            .footer-ig-icon {
-                width: 14px;
-                height: 14px;
-            }
+            .entry-title { font-size: 72px; }
+            .marquee-track span { font-size: 8px; }
+            .next-live-banner { font-size: 12px; }
+            .names-row { gap: 20px; padding: 0 20px; }
+            .name-link { font-size: 15px; letter-spacing: 1px; }
+            .whatsapp-text-link { font-size: 13px; }
+            footer { font-size: 13px; }
+            .footer-ig-icon { width: 14px; height: 14px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Schermata iniziale per sbloccare l'audio -->
     <div id="entry-screen">
         <div class="entry-title textured-text">NIB</div>
     </div>
 
-    <!-- Traccia audio in loop -->
     <audio id="bg-audio" loop preload="auto">
         <source src="assets/soundtrack.mp3" type="audio/mpeg">
     </audio>
 
     <main class="hero-container">
-        <!-- Fascia scorrevole in loop -->
         <div class="marquee-bar">
             <div class="marquee-track" id="marquee-track">
                 <span id="marquee-text" class="textured-text">I NIB TORNANO LIVE CON UNA NUOVA FORMAZIONE • SEGUICI PER SCOPRIRE I PROSSIMI LIVE SHOWS •</span>
             </div>
         </div>
 
-        <!-- Livello Vignettatura -->
         <div class="vignette-overlay"></div>
-
-        <!-- Effetto faville (embers) -->
         <canvas id="embers-canvas"></canvas>
 
-        <!-- Sezione Prossimo Live, Nomi e Contatto WhatsApp -->
         <div class="bottom-content">
-            
-            <!-- Banner lampeggiante prossimo live -->
             <div id="next-live-banner" class="next-live-banner textured-text"></div>
 
-            <!-- 4 Nomi su una riga giustificata -->
             <div class="names-row">
                 <a href="https://www.instagram.com/TUO_PROFILO_1" target="_blank" rel="noopener noreferrer" class="name-link textured-text">SEBASTIANO SCITTARELLI</a>
                 <a href="https://www.instagram.com/TUO_PROFILO_2" target="_blank" rel="noopener noreferrer" class="name-link textured-text">LORENZO MIGNANELLI</a>
@@ -376,14 +331,11 @@
                 <a href="https://www.instagram.com/TUO_PROFILO_4" target="_blank" rel="noopener noreferrer" class="name-link textured-text">IVO DI TRAGLIA</a>
             </div>
 
-            <!-- Link WhatsApp provvisorio -->
             <a href="https://wa.me/39XXXXXXXXXX" target="_blank" rel="noopener noreferrer" class="whatsapp-text-link textured-text">
                 Contattaci su whatsapp
             </a>
-
         </div>
 
-        <!-- Barra a piè di pagina -->
         <footer>
             <span class="textured-text">NIB</span>
             <a href="https://www.instagram.com/TUO_PROFILO_BAND" target="_blank" rel="noopener noreferrer" class="footer-ig-link" aria-label="Instagram NIB">
@@ -396,13 +348,48 @@
     </main>
 
     <script>
-        /* =========================================================
-           CONFIGURAZIONE PROSSIMO LIVE
-           Inserisci il testo tra le virgolette per far comparire
-           la scritta lampeggiante sopra i 4 nomi.
-           Lascia "" (vuoto) per tenerla nascosta.
-        ========================================================= */
         const PROSSIMO_LIVE = "";
+
+        // QUI imposti il colore di fallback quando assets/texture.png non esiste o non carica
+        const COLORE_TESTI = "dorato";
+
+        const PALETTE_COLORI = {
+            dorato: "#d4af37",
+            oro_antico: "#b8973d",
+            bronzo: "#cd7f32",
+            rame: "#c87533",
+            ottone: "#b5a642",
+            argento: "#c0c0c0",
+            grigio: "#808080",
+            grigio_chiaro: "#bdbdbd",
+            grigio_scuro: "#4a4a4a",
+            antracite: "#2f353b",
+            bianco: "#ffffff",
+            avorio: "#fffff0",
+            champagne: "#f7e7ce",
+            rosso: "#d62828",
+            cremisi: "#dc143c",
+            bordeaux: "#6e1624",
+            arancio: "#f77f00",
+            ambra: "#ffbf00",
+            giallo: "#ffd166",
+            verde_acido: "#9ef01a",
+            azzurro: "#4ea8de",
+            viola: "#9d4edd"
+        };
+
+        const coloreApplicato = PALETTE_COLORI[COLORE_TESTI] || PALETTE_COLORI.dorato;
+        document.documentElement.style.setProperty("--text-fallback-color", coloreApplicato);
+        document.body.style.setProperty("--text-fallback-color", coloreApplicato);
+
+        const textureProbe = new Image();
+        textureProbe.onload = () => {
+            document.body.classList.add("has-texture");
+        };
+        textureProbe.onerror = () => {
+            document.body.classList.remove("has-texture");
+        };
+        textureProbe.src = "assets/texture.png";
 
         const nextLiveEl = document.getElementById('next-live-banner');
         if (PROSSIMO_LIVE.trim() !== "") {
@@ -410,9 +397,6 @@
             nextLiveEl.classList.add('active');
         }
 
-        /* =========================================================
-           DUPLICAZIONE AUTOMATICA MARQUEE
-        ========================================================= */
         const marqueeTrack = document.getElementById('marquee-track');
         const marqueeText = document.getElementById('marquee-text');
         if (marqueeTrack && marqueeText) {
@@ -421,9 +405,6 @@
             marqueeTrack.appendChild(clone);
         }
 
-        /* =========================================================
-           EFFETTO FAVILLE (EMBERS)
-        ========================================================= */
         const canvas = document.getElementById('embers-canvas');
         const ctx = canvas.getContext('2d');
         let embers = [];
@@ -486,9 +467,6 @@
             requestAnimationFrame(animateEmbers);
         }
 
-        /* =========================================================
-           SBLOCCO AUDIO, SCHERMATA INIZIALE E AVVIO FAVILLE
-        ========================================================= */
         const entryScreen = document.getElementById('entry-screen');
         const bgAudio = document.getElementById('bg-audio');
 
