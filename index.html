@@ -140,7 +140,7 @@
             100% { transform: translateX(-50%); }
         }
 
-        /* Barra triggers in alto, sotto la banda scorrevole */
+        /* Barra triggers in alto, sotto la banda scorrevole: impilati al centro */
         .top-triggers-bar {
             position: fixed;
             top: 28px;
@@ -148,9 +148,10 @@
             width: 100%;
             z-index: 25;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: clamp(18px, 5vw, 48px);
+            gap: 4px;
             padding: 6px 12px;
             transition: opacity 0.4s ease;
         }
@@ -366,7 +367,7 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: center;
-            padding: 72px clamp(14px, 4vw, 48px) clamp(24px, 5vh, 48px);
+            padding: 96px clamp(14px, 4vw, 48px) clamp(24px, 5vh, 48px);
             background: rgba(0, 0, 0, 0.62);
             opacity: 0;
             visibility: hidden;
@@ -448,7 +449,7 @@
             .entry-title { font-size: 72px; }
             .marquee-track span { font-size: 8px; }
             .top-triggers-bar { top: 32px; }
-            #panels-overlay { padding-top: 84px; }
+            #panels-overlay { padding-top: 108px; }
             .next-live-banner { font-size: 12px; }
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
@@ -471,11 +472,11 @@
     </audio>
 
     <div class="top-triggers-bar">
-        <button type="button" id="biography-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-biography">
-            BIOGRAPHY
-        </button>
         <button type="button" id="top-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-top">
             SABBATH DISCOGRAPHY
+        </button>
+        <button type="button" id="biography-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-biography">
+            BIOGRAPHY
         </button>
     </div>
 
@@ -836,4 +837,4 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
 
 </body>
 </html>
-```[cite: 2]
+```[cite: 2, 5]
