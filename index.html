@@ -295,6 +295,17 @@
             transform: scale(1.03);
         }
 
+        .whatsapp-logo-img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: clamp(92px, 26vw, 175px);
+            max-height: clamp(22px, 4.5vw, 34px);
+            object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+        }
+
         footer {
             position: relative;
             z-index: 3;
@@ -413,6 +424,7 @@
             .member-badge-img { max-width: 170px; max-height: 34px; }
             .whatsapp-text-link,
             .biography-trigger { font-size: 13px; letter-spacing: 1.8px; }
+            .whatsapp-logo-img { max-width: 210px; max-height: 38px; }
             footer { font-size: 13px; }
             .footer-ig-icon { width: 14px; height: 14px; }
         }
@@ -449,7 +461,7 @@
             </div>
 
             <div class="actions-row">
-                <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" class="whatsapp-text-link textured-text">
+                <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" id="whatsapp-link" class="whatsapp-text-link textured-text" data-replace-image="assets/whatsapp.png" aria-label="Contattaci su WhatsApp">
                     Contattaci su whatsapp
                 </a>
                 <button type="button" id="biography-btn" class="biography-trigger textured-text" aria-expanded="false" aria-controls="biography-overlay">
@@ -546,6 +558,23 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             };
             probe.src = imgSrc;
         });
+
+        // Se esiste assets/whatsapp.png, sostituisce la scritta WhatsApp con il logo mantenendo il link
+        const whatsappLink = document.getElementById('whatsapp-link');
+        if (whatsappLink) {
+            const waImgSrc = whatsappLink.getAttribute('data-replace-image');
+            if (waImgSrc) {
+                const waProbe = new Image();
+                waProbe.onload = () => {
+                    const waImg = document.createElement('img');
+                    waImg.src = waImgSrc;
+                    waImg.alt = 'Contattaci su WhatsApp';
+                    waImg.className = 'whatsapp-logo-img';
+                    whatsappLink.replaceChildren(waImg);
+                };
+                waProbe.src = waImgSrc;
+            }
+        }
 
         const nextLiveEl = document.getElementById('next-live-banner');
         if (PROSSIMO_LIVE.trim() !== "") {
@@ -732,3 +761,4 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
 
 </body>
 </html>
+```[cite: 2]
