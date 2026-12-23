@@ -109,7 +109,7 @@
             width: 100%;
             overflow: hidden;
             white-space: nowrap;
-            z-index: 10;
+            z-index: 20;
             background: transparent;
             border: none;
             padding: 10px 0;
@@ -140,6 +140,51 @@
             100% { transform: translateX(-50%); }
         }
 
+        /* Barra triggers in alto, sotto la banda scorrevole */
+        .top-triggers-bar {
+            position: fixed;
+            top: 28px;
+            left: 0;
+            width: 100%;
+            z-index: 25;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(18px, 5vw, 48px);
+            padding: 6px 12px;
+            transition: opacity 0.4s ease;
+        }
+
+        body.panel-open .top-triggers-bar {
+            z-index: 60;
+        }
+
+        .panel-trigger {
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: clamp(10px, 2.3vw, 13px);
+            font-weight: 600;
+            letter-spacing: clamp(0.8px, 0.35vw, 1.8px);
+            text-transform: uppercase;
+            padding: 4px 6px;
+            white-space: nowrap;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .panel-trigger:hover,
+        .panel-trigger:active {
+            opacity: 0.78;
+            transform: scale(1.03);
+        }
+
+        .panel-trigger[aria-expanded="true"] {
+            text-decoration: underline;
+            text-underline-offset: 5px;
+        }
+
         .hero-container {
             position: relative;
             width: 100%;
@@ -156,13 +201,13 @@
             transition: filter 0.65s ease, opacity 0.65s ease;
         }
 
-        body.bio-open .hero-container {
+        body.panel-open .hero-container {
             filter: blur(5px) brightness(0.16);
             opacity: 0.32;
             pointer-events: none;
         }
 
-        body.bio-open .marquee-bar {
+        body.panel-open .marquee-bar {
             opacity: 0.15;
             transition: opacity 0.65s ease;
         }
@@ -260,38 +305,6 @@
             user-select: none;
         }
 
-        .actions-row {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            max-width: 1000px;
-            gap: clamp(14px, 3vw, 36px);
-            padding: 0 2px;
-        }
-
-        .biography-trigger {
-            background: transparent;
-            border: none;
-            text-decoration: none;
-            font-family: inherit;
-            font-size: clamp(10px, 2.3vw, 13px);
-            font-weight: 600;
-            letter-spacing: clamp(0.8px, 0.35vw, 1.8px);
-            text-transform: uppercase;
-            padding: 4px 2px;
-            white-space: nowrap;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        .biography-trigger:active,
-        .biography-trigger:hover {
-            opacity: 0.78;
-            transform: scale(1.03);
-        }
-
         footer {
             position: relative;
             z-index: 3;
@@ -344,81 +357,103 @@
             object-fit: contain;
         }
 
-        /* Overlay biografia: niente sfondo, niente bordi, testo libero */
-        #biography-overlay {
+        /* Overlay affiancato: due specchietti identici sotto la barra triggers */
+        #panels-overlay {
             position: fixed;
             inset: 0;
             z-index: 50;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: center;
-            padding: clamp(28px, 7vh, 72px) clamp(20px, 7vw, 64px);
-            background: rgba(0, 0, 0, 0.55);
+            padding: 72px clamp(14px, 4vw, 48px) clamp(24px, 5vh, 48px);
+            background: rgba(0, 0, 0, 0.62);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.65s ease, visibility 0.65s ease;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
             overflow-y: auto;
             -webkit-tap-highlight-color: transparent;
         }
 
-        #biography-overlay.active {
+        #panels-overlay.active {
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
             cursor: pointer;
         }
 
-        .biography-content {
+        .panels-grid {
             width: 100%;
-            max-width: 680px;
-            text-align: center;
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            transform: translateY(10px);
-            transition: transform 0.65s ease;
+            max-width: 1080px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(14px, 3vw, 32px);
+            align-items: stretch;
         }
 
-        #biography-overlay.active .biography-content {
+        .info-panel {
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            padding: clamp(18px, 3vw, 28px);
+            background: rgba(0, 0, 0, 0.72);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 4px;
+            cursor: default;
+            transform: translateY(10px);
+            transition: transform 0.55s ease;
+        }
+
+        .info-panel.active {
+            display: flex;
             transform: translateY(0);
         }
 
-        .biography-heading {
-            font-size: clamp(14px, 2.4vw, 20px);
+        .panel-heading {
+            font-size: clamp(13px, 2vw, 18px);
             font-weight: 800;
-            letter-spacing: clamp(4px, 1vw, 8px);
+            letter-spacing: clamp(3px, 0.8vw, 6px);
             text-transform: uppercase;
-            margin-bottom: clamp(18px, 3.5vh, 30px);
+            margin-bottom: clamp(14px, 2.5vh, 22px);
         }
 
-        .biography-text {
-            font-size: clamp(13px, 2.1vw, 17px);
+        .panel-text {
+            font-size: clamp(12.5px, 1.8vw, 16px);
             font-weight: 400;
-            line-height: 1.85;
-            letter-spacing: 0.6px;
+            line-height: 1.8;
+            letter-spacing: 0.5px;
             white-space: pre-line;
             text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
         }
 
-        .biography-close-hint {
-            margin-top: clamp(24px, 4vh, 38px);
-            font-size: clamp(9px, 1.5vw, 11px);
+        .panel-close-hint {
+            margin-top: clamp(18px, 3vh, 28px);
+            font-size: clamp(9px, 1.4vw, 11px);
             font-weight: 600;
-            letter-spacing: 2.5px;
+            letter-spacing: 2.2px;
             text-transform: uppercase;
             opacity: 0.65;
+        }
+
+        @media (max-width: 720px) {
+            .panels-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (min-width: 768px) {
             .entry-title { font-size: 72px; }
             .marquee-track span { font-size: 8px; }
+            .top-triggers-bar { top: 32px; }
+            #panels-overlay { padding-top: 84px; }
             .next-live-banner { font-size: 12px; }
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
             .member-badge-img { max-width: 170px; max-height: 34px; }
-            .biography-trigger { font-size: 13px; letter-spacing: 1.8px; }
+            .panel-trigger { font-size: 13px; letter-spacing: 1.8px; }
             footer { font-size: 13px; }
             .footer-ig-icon,
             .footer-wa-icon { width: 14px; height: 14px; }
@@ -434,6 +469,15 @@
     <audio id="bg-audio" loop preload="auto">
         <source src="assets/soundtrack.mp3" type="audio/mpeg">
     </audio>
+
+    <div class="top-triggers-bar">
+        <button type="button" id="biography-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-biography">
+            BIOGRAPHY
+        </button>
+        <button type="button" id="top-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-top">
+            TOP
+        </button>
+    </div>
 
     <main class="hero-container">
         <div class="marquee-bar">
@@ -454,12 +498,6 @@
                 <a href="https://www.instagram.com/zamakazedjay/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">ZEDJAY</a>
                 <a href="https://www.instagram.com/ivoditraglia/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">IVO DI TRAGLIA</a>
             </div>
-
-            <div class="actions-row">
-                <button type="button" id="biography-btn" class="biography-trigger textured-text" aria-expanded="false" aria-controls="biography-overlay">
-                    BIOGRAPHY
-                </button>
-            </div>
         </div>
 
         <footer>
@@ -476,23 +514,49 @@
         </footer>
     </main>
 
-    <section id="biography-overlay" aria-hidden="true">
-        <div class="biography-content">
-            <h2 class="biography-heading textured-text">BIOGRAPHY</h2>
-            <p id="biography-text" class="biography-text textured-text"></p>
-            <div class="biography-close-hint textured-text">Tocca per chiudere</div>
+    <section id="panels-overlay" aria-hidden="true">
+        <div class="panels-grid">
+            <article id="panel-biography" class="info-panel" aria-label="Biography">
+                <h2 id="biography-title" class="panel-heading textured-text"></h2>
+                <p id="biography-text" class="panel-text textured-text"></p>
+                <div class="panel-close-hint textured-text">Tocca fuori per chiudere</div>
+            </article>
+
+            <article id="panel-top" class="info-panel" aria-label="Top">
+                <h2 id="top-title" class="panel-heading textured-text"></h2>
+                <p id="top-text" class="panel-text textured-text"></p>
+                <div class="panel-close-hint textured-text">Tocca fuori per chiudere</div>
+            </article>
         </div>
     </section>
 
     <script>
         const PROSSIMO_LIVE = "";
 
-        // QUI inserisci la biografia del gruppo (puoi usare \n\n per andare a capo)
-        const BIOGRAFIA_GRUPPO = `I NIB nascono per rendere omaggio al suono oscuro, monumentale e primordiale dei Black Sabbath, riportando sul palco l'energia dei riff che hanno forgiato l'heavy metal tra rock, stoner e doom.
+        // ============================================================
+        // CONTENUTI MODIFICABILI (BIOGRAPHY e TOP)
+        // ============================================================
+        const SCHEDE_TESTI = {
+            biography: {
+                titolo: "BIOGRAPHY",
+                testo: `I NIB nascono per rendere omaggio al suono oscuro, monumentale e primordiale dei Black Sabbath, riportando sul palco l'energia dei riff che hanno forgiato l'heavy metal tra rock, stoner e doom.
 
 Fondati nel 2022 da un'idea di Zedjay e Ivo Di Traglia — che chiamarono Sebastiano Scittarelli (già bassista degli MGM) — hanno suonato ovunque e con molta frequenza nei primi tre anni di attività. Alla voce si sono alternati Lorenzo Degan, Enrico Caira e Valeriano Palleschi, costretto poi a lasciare per motivi di lavoro. Oggi il capitolo continua, in attesa di svelare presto la nuova voce.
 
-Con una nuova formazione, la band affronta il repertorio storico con rispetto filologico e tiro live, trasformando ogni concerto in un rituale denso di volumi, dinamica e atmosfera.`;
+Con una nuova formazione, la band affronta il repertorio storico con rispetto filologico e tiro live, trasformando ogni concerto in un rituale denso di volumi, dinamica e atmosfera.`
+            },
+            top: {
+                titolo: "TOP",
+                testo: `• N.I.B. — Black Sabbath (1970)
+• War Pigs — Paranoid (1970)
+• Iron Man — Paranoid (1970)
+• Electric Funeral — Paranoid (1970)
+• Sweet Leaf — Master of Reality (1971)
+• Into the Void — Master of Reality (1971)
+• Snowblind — Vol. 4 (1972)
+• Sabbath Bloody Sabbath — Sabbath Bloody Sabbath (1973)`
+            }
+        };
 
         // QUI imposti il colore di tutti i testi (il logo Instagram resta bianco)
         const COLORE_TESTI = "dorato";
@@ -526,11 +590,11 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
         document.documentElement.style.setProperty("--text-color", coloreApplicato);
         document.body.style.setProperty("--text-color", coloreApplicato);
 
-        // Inserisce la biografia dal codice
-        const biographyTextEl = document.getElementById('biography-text');
-        if (biographyTextEl) {
-            biographyTextEl.textContent = BIOGRAFIA_GRUPPO.trim();
-        }
+        // Popola i due specchietti identici da SCHEDE_TESTI
+        document.getElementById('biography-title').textContent = SCHEDE_TESTI.biography.titolo.trim();
+        document.getElementById('biography-text').textContent = SCHEDE_TESTI.biography.testo.trim();
+        document.getElementById('top-title').textContent = SCHEDE_TESTI.top.titolo.trim();
+        document.getElementById('top-text').textContent = SCHEDE_TESTI.top.testo.trim();
 
         // Se esiste assets/lore.png, sostituisce l'intero <a> del secondo nome con uno <span> non cliccabile
         document.querySelectorAll('.name-link[data-replace-image]').forEach((link) => {
@@ -689,7 +753,7 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
                 handlePageExit();
-            } else if (hasEntered && shouldResumeOnReturn && !document.body.classList.contains('bio-open')) {
+            } else if (hasEntered && shouldResumeOnReturn && !document.body.classList.contains('panel-open')) {
                 playAudio();
             }
         });
@@ -716,22 +780,34 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             });
         });
 
-        // Gestione overlay BIOGRAPHY
+        // Gestione specchietti affiancati BIOGRAPHY e TOP
         const biographyBtn = document.getElementById('biography-btn');
-        const biographyOverlay = document.getElementById('biography-overlay');
+        const topBtn = document.getElementById('top-btn');
+        const panelsOverlay = document.getElementById('panels-overlay');
+        const panelBiography = document.getElementById('panel-biography');
+        const panelTop = document.getElementById('panel-top');
 
-        function openBiography() {
-            document.body.classList.add('bio-open');
-            biographyOverlay.classList.add('active');
-            biographyOverlay.setAttribute('aria-hidden', 'false');
-            biographyBtn.setAttribute('aria-expanded', 'true');
+        function syncOverlayState() {
+            const bioOpen = panelBiography.classList.contains('active');
+            const topOpen = panelTop.classList.contains('active');
+            const anyOpen = bioOpen || topOpen;
+
+            document.body.classList.toggle('panel-open', anyOpen);
+            panelsOverlay.classList.toggle('active', anyOpen);
+            panelsOverlay.setAttribute('aria-hidden', String(!anyOpen));
+            biographyBtn.setAttribute('aria-expanded', String(bioOpen));
+            topBtn.setAttribute('aria-expanded', String(topOpen));
         }
 
-        function closeBiography() {
-            document.body.classList.remove('bio-open');
-            biographyOverlay.classList.remove('active');
-            biographyOverlay.setAttribute('aria-hidden', 'true');
-            biographyBtn.setAttribute('aria-expanded', 'false');
+        function togglePanel(panelEl) {
+            panelEl.classList.toggle('active');
+            syncOverlayState();
+        }
+
+        function closeAllPanels() {
+            panelBiography.classList.remove('active');
+            panelTop.classList.remove('active');
+            syncOverlayState();
             if (hasEntered && !document.hidden && shouldResumeOnReturn) {
                 playAudio();
             }
@@ -739,14 +815,21 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
 
         biographyBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            openBiography();
+            togglePanel(panelBiography);
         });
 
-        biographyOverlay.addEventListener('click', closeBiography);
+        topBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePanel(panelTop);
+        });
+
+        panelBiography.addEventListener('click', (e) => e.stopPropagation());
+        panelTop.addEventListener('click', (e) => e.stopPropagation());
+        panelsOverlay.addEventListener('click', closeAllPanels);
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.body.classList.contains('bio-open')) {
-                closeBiography();
+            if (e.key === 'Escape' && document.body.classList.contains('panel-open')) {
+                closeAllPanels();
             }
         });
     </script>
