@@ -116,6 +116,10 @@
             cursor: default;
         }
 
+        .marquee-bar.is-hidden {
+            display: none;
+        }
+
         .marquee-bar:hover .marquee-track {
             animation-play-state: paused;
         }
@@ -153,7 +157,11 @@
             align-items: center;
             gap: 4px;
             padding: 6px 12px;
-            transition: opacity 0.4s ease;
+            transition: top 0.25s ease, opacity 0.4s ease;
+        }
+
+        body.marquee-hidden .top-triggers-bar {
+            top: 8px;
         }
 
         body.panel-open .top-triggers-bar {
@@ -377,6 +385,10 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        body.marquee-hidden #panels-overlay {
+            padding-top: 76px;
+        }
+
         #panels-overlay.active {
             opacity: 1;
             visibility: visible;
@@ -449,7 +461,9 @@
             .entry-title { font-size: 72px; }
             .marquee-track span { font-size: 8px; }
             .top-triggers-bar { top: 32px; }
+            body.marquee-hidden .top-triggers-bar { top: 12px; }
             #panels-overlay { padding-top: 108px; }
+            body.marquee-hidden #panels-overlay { padding-top: 88px; }
             .next-live-banner { font-size: 12px; }
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
@@ -472,18 +486,14 @@
     </audio>
 
     <div class="top-triggers-bar">
-        <button type="button" id="top-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-top">
-            SABBATH DISCOGRAPHY
-        </button>
-        <button type="button" id="biography-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-biography">
-            BIOGRAPHY
-        </button>
+        <button type="button" id="top-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-top"></button>
+        <button type="button" id="biography-btn" class="panel-trigger textured-text" aria-expanded="false" aria-controls="panel-biography"></button>
     </div>
 
     <main class="hero-container">
-        <div class="marquee-bar">
+        <div class="marquee-bar" id="marquee-bar">
             <div class="marquee-track" id="marquee-track">
-                <span id="marquee-text" class="textured-text">I NIB TORNANO LIVE CON UNA NUOVA FORMAZIONE • SEGUICI PER SCOPRIRE I PROSSIMI LIVE SHOWS •</span>
+                <span id="marquee-text" class="textured-text"></span>
             </div>
         </div>
 
@@ -492,23 +502,17 @@
 
         <div class="bottom-content">
             <div id="next-live-banner" class="next-live-banner textured-text"></div>
-
-            <div class="names-row">
-                <a href="https://www.instagram.com/sebastianoscittarelli/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">SEBASTIANO SCITTARELLI</a>
-                <a href="https://www.instagram.com/lory.mick/" target="_blank" rel="noopener noreferrer" class="name-link textured-text" data-replace-image="assets/lore.png">LORENZO MIGNANELLI</a>
-                <a href="https://www.instagram.com/zamakazedjay/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">ZEDJAY</a>
-                <a href="https://www.instagram.com/ivoditraglia/" target="_blank" rel="noopener noreferrer" class="name-link textured-text">IVO DI TRAGLIA</a>
-            </div>
+            <div class="names-row" id="names-row"></div>
         </div>
 
         <footer>
             <span class="textured-text">NIB</span>
-            <a href="https://www.instagram.com/theblacksabbathtribute/" target="_blank" rel="noopener noreferrer" class="footer-ig-link" aria-label="Instagram NIB">
+            <a id="instagram-link" target="_blank" rel="noopener noreferrer" class="footer-ig-link" aria-label="Instagram NIB">
                 <svg class="footer-ig-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/>
                 </svg>
             </a>
-            <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" id="whatsapp-link" class="footer-wa-link" data-replace-image="assets/whatsapp.png" aria-label="Contattaci su WhatsApp">
+            <a id="whatsapp-link" target="_blank" rel="noopener noreferrer" class="footer-wa-link" aria-label="Contattaci su WhatsApp">
                 <img src="assets/whatsapp.png" alt="WhatsApp" class="footer-wa-icon">
             </a>
             <span class="textured-text">| Black Sabbath tribute band</span>
@@ -532,23 +536,38 @@
     </section>
 
     <script>
-        const PROSSIMO_LIVE = "";
-
         // ============================================================
-        // CONTENUTI MODIFICABILI (BIOGRAPHY e TOP)
+        // UNICO PANNELLO DI CONTROLLO (modifica solo qui)
         // ============================================================
-        const SCHEDE_TESTI = {
-            biography: {
-                titolo: "BIOGRAPHY",
-                testo: `I NIB nascono per rendere omaggio al suono oscuro, monumentale e primordiale dei Black Sabbath, riportando sul palco l'energia dei riff che hanno forgiato l'heavy metal tra rock, stoner e doom.
+        const CONFIG = {
+            // Striscia che scorre in alto: (si) = visibile, (no) = nascosta
+            strisciaScorrevole: "(si)",
+            testoStriscia: "I NIB TORNANO LIVE CON UNA NUOVA FORMAZIONE • SEGUICI PER SCOPRIRE I PROSSIMI LIVE SHOWS •",
 
-Fondati nel 2022 da un'idea di Zedjay e Ivo Di Traglia — che chiamarono Sebastiano Scittarelli (già bassista degli MGM) — hanno suonato ovunque e con molta frequenza nei primi tre anni di attività. Alla voce si sono alternati Lorenzo Degan, Enrico Caira e Valeriano Palleschi, costretto poi a lasciare per motivi di lavoro. Oggi il capitolo continua, in attesa di svelare presto la nuova voce.
+            // Banner prossimo live (lascia "" per nasconderlo)
+            prossimoLive: "",
 
-Con una nuova formazione, la band affronta il repertorio storico con rispetto filologico e tiro live, trasformando ogni concerto in un rituale denso di volumi, dinamica e atmosfera.`
-            },
-            top: {
-                titolo: "SABBATH DISCOGRAPHY",
-                testo: `• N.I.B. — Black Sabbath (1970)
+            // Colore testi (il logo Instagram resta bianco)
+            coloreTesti: "dorato",
+
+            // Link footer
+            instagramUrl: "https://www.instagram.com/theblacksabbathtribute/",
+            whatsappUrl: "https://wa.me/393806815558",
+            whatsappLogo: "assets/whatsapp.png",
+
+            // Formazione: un solo posto per nome, link e immagine opzionale
+            membri: [
+                { nome: "SEBASTIANO SCITTARELLI", url: "https://www.instagram.com/sebastianoscittarelli/", immagine: "" },
+                { nome: "LORENZO MIGNANELLI", url: "https://www.instagram.com/lory.mick/", immagine: "assets/lore.png" },
+                { nome: "ZEDJAY", url: "https://www.instagram.com/zamakazedjay/", immagine: "" },
+                { nome: "IVO DI TRAGLIA", url: "https://www.instagram.com/ivoditraglia/", immagine: "" }
+            ],
+
+            // Specchietti in alto: il titolo aggiorna sia il bottone sia l'intestazione del pannello
+            schede: {
+                top: {
+                    titolo: "SABBATH DISCOGRAPHY",
+                    testo: `• N.I.B. — Black Sabbath (1970)
 • War Pigs — Paranoid (1970)
 • Iron Man — Paranoid (1970)
 • Electric Funeral — Paranoid (1970)
@@ -556,11 +575,17 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
 • Into the Void — Master of Reality (1971)
 • Snowblind — Vol. 4 (1972)
 • Sabbath Bloody Sabbath — Sabbath Bloody Sabbath (1973)`
+                },
+                biography: {
+                    titolo: "BIOGRAPHY",
+                    testo: `I NIB nascono per rendere omaggio al suono oscuro, monumentale e primordiale dei Black Sabbath, riportando sul palco l'energia dei riff che hanno forgiato l'heavy metal tra rock, stoner e doom.
+
+Fondati nel 2022 da un'idea di Zedjay e Ivo Di Traglia — che chiamarono Sebastiano Scittarelli (già bassista degli MGM) — hanno suonato ovunque e con molta frequenza nei primi tre anni di attività. Alla voce si sono alternati Lorenzo Degan, Enrico Caira e Valeriano Palleschi, costretto poi a lasciare per motivi di lavoro. Oggi il capitolo continua, in attesa di svelare presto la nuova voce.
+
+Con una nuova formazione, la band affronta il repertorio storico con rispetto filologico e tiro live, trasformando ogni concerto in un rituale denso di volumi, dinamica e atmosfera.`
+                }
             }
         };
-
-        // QUI imposti il colore di tutti i testi (il logo Instagram resta bianco)
-        const COLORE_TESTI = "dorato";
 
         const PALETTE_COLORI = {
             dorato: "#d4af37",
@@ -587,68 +612,94 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             viola: "#9d4edd"
         };
 
-        const coloreApplicato = PALETTE_COLORI[COLORE_TESTI] || PALETTE_COLORI.dorato;
+        // Applica colore
+        const coloreApplicato = PALETTE_COLORI[CONFIG.coloreTesti] || PALETTE_COLORI.dorato;
         document.documentElement.style.setProperty("--text-color", coloreApplicato);
         document.body.style.setProperty("--text-color", coloreApplicato);
 
-        // Popola i due specchietti identici da SCHEDE_TESTI
-        document.getElementById('biography-title').textContent = SCHEDE_TESTI.biography.titolo.trim();
-        document.getElementById('biography-text').textContent = SCHEDE_TESTI.biography.testo.trim();
-        document.getElementById('top-title').textContent = SCHEDE_TESTI.top.titolo.trim();
-        document.getElementById('top-text').textContent = SCHEDE_TESTI.top.testo.trim();
+        // Visibilità striscia scorrevole da "(si)" / "(no)"
+        const mostraStriscia = String(CONFIG.strisciaScorrevole || "(si)")
+            .trim()
+            .toLowerCase()
+            .replace(/[()]/g, "") !== "no";
+        const marqueeBar = document.getElementById("marquee-bar");
+        marqueeBar.classList.toggle("is-hidden", !mostraStriscia);
+        document.body.classList.toggle("marquee-hidden", !mostraStriscia);
 
-        // Se esiste assets/lore.png, sostituisce l'intero <a> del secondo nome con uno <span> non cliccabile
-        document.querySelectorAll('.name-link[data-replace-image]').forEach((link) => {
-            const imgSrc = link.getAttribute('data-replace-image');
-            if (!imgSrc) return;
-
-            const label = link.textContent.trim();
-            const probe = new Image();
-            probe.onload = () => {
-                const slot = document.createElement('span');
-                slot.className = 'name-badge-slot';
-
-                const img = document.createElement('img');
-                img.src = imgSrc;
-                img.alt = label;
-                img.className = 'member-badge-img';
-
-                slot.appendChild(img);
-                link.replaceWith(slot);
-            };
-            probe.src = imgSrc;
-        });
-
-        // Se assets/whatsapp.png non esiste, nasconde il link nel footer senza lasciare riquadri rotti
-        const whatsappLink = document.getElementById('whatsapp-link');
-        if (whatsappLink) {
-            const waImg = whatsappLink.querySelector('img');
-            const waImgSrc = whatsappLink.getAttribute('data-replace-image') || (waImg && waImg.getAttribute('src'));
-            if (waImgSrc && waImg) {
-                const waProbe = new Image();
-                waProbe.onerror = () => {
-                    whatsappLink.style.display = 'none';
-                };
-                waProbe.src = waImgSrc;
-            }
-        }
-
-        const nextLiveEl = document.getElementById('next-live-banner');
-        if (PROSSIMO_LIVE.trim() !== "") {
-            nextLiveEl.textContent = PROSSIMO_LIVE;
-            nextLiveEl.classList.add('active');
-        }
-
-        const marqueeTrack = document.getElementById('marquee-track');
-        const marqueeText = document.getElementById('marquee-text');
+        // Testo striscia scorrevole
+        const marqueeTrack = document.getElementById("marquee-track");
+        const marqueeText = document.getElementById("marquee-text");
         if (marqueeTrack && marqueeText) {
+            marqueeText.textContent = CONFIG.testoStriscia;
             const clone = marqueeText.cloneNode(true);
-            clone.removeAttribute('id');
+            clone.removeAttribute("id");
             marqueeTrack.appendChild(clone);
         }
 
-        const canvas = document.getElementById('embers-canvas');
-        const ctx = canvas.getContext('2d');
+        // Bottoni e specchietti (titolo sincronizzato in un solo punto)
+        const biographyBtn = document.getElementById("biography-btn");
+        const topBtn = document.getElementById("top-btn");
+        const bioTitle = CONFIG.schede.biography.titolo.trim();
+        const topTitle = CONFIG.schede.top.titolo.trim();
+
+        biographyBtn.textContent = bioTitle;
+        topBtn.textContent = topTitle;
+        document.getElementById("biography-title").textContent = bioTitle;
+        document.getElementById("biography-text").textContent = CONFIG.schede.biography.testo.trim();
+        document.getElementById("top-title").textContent = topTitle;
+        document.getElementById("top-text").textContent = CONFIG.schede.top.testo.trim();
+
+        // Formazione
+        const namesRow = document.getElementById("names-row");
+        CONFIG.membri.forEach((membro) => {
+            const link = document.createElement("a");
+            link.href = membro.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "name-link textured-text";
+            link.textContent = membro.nome;
+            namesRow.appendChild(link);
+
+            if (membro.immagine) {
+                const probe = new Image();
+                probe.onload = () => {
+                    const slot = document.createElement("span");
+                    slot.className = "name-badge-slot";
+                    const img = document.createElement("img");
+                    img.src = membro.immagine;
+                    img.alt = membro.nome;
+                    img.className = "member-badge-img";
+                    slot.appendChild(img);
+                    link.replaceWith(slot);
+                };
+                probe.src = membro.immagine;
+            }
+        });
+
+        // Link footer
+        document.getElementById("instagram-link").href = CONFIG.instagramUrl;
+        const whatsappLink = document.getElementById("whatsapp-link");
+        whatsappLink.href = CONFIG.whatsappUrl;
+        const waImg = whatsappLink.querySelector("img");
+        if (waImg && CONFIG.whatsappLogo) {
+            waImg.src = CONFIG.whatsappLogo;
+            const waProbe = new Image();
+            waProbe.onerror = () => {
+                whatsappLink.style.display = "none";
+            };
+            waProbe.src = CONFIG.whatsappLogo;
+        }
+
+        // Banner prossimo live
+        const nextLiveEl = document.getElementById("next-live-banner");
+        if (CONFIG.prossimoLive.trim() !== "") {
+            nextLiveEl.textContent = CONFIG.prossimoLive;
+            nextLiveEl.classList.add("active");
+        }
+
+        // Braci
+        const canvas = document.getElementById("embers-canvas");
+        const ctx = canvas.getContext("2d");
         let embers = [];
         let embersActive = false;
 
@@ -656,7 +707,7 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
         }
-        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
         function createEmber() {
@@ -702,26 +753,23 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
                 ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(255, ${130 + Math.floor(Math.random() * 70)}, 30, ${currentAlpha})`;
                 ctx.shadowBlur = 8;
-                ctx.shadowColor = 'rgba(255, 110, 20, 0.8)';
+                ctx.shadowColor = "rgba(255, 110, 20, 0.8)";
                 ctx.fill();
             }
 
             requestAnimationFrame(animateEmbers);
         }
 
-        const entryScreen = document.getElementById('entry-screen');
-        const bgAudio = document.getElementById('bg-audio');
+        // Audio e ingresso
+        const entryScreen = document.getElementById("entry-screen");
+        const bgAudio = document.getElementById("bg-audio");
         let hasEntered = false;
         let shouldResumeOnReturn = false;
 
         function stopAudio(resetTime = false) {
-            if (!bgAudio.paused) {
-                bgAudio.pause();
-            }
+            if (!bgAudio.paused) bgAudio.pause();
             if (resetTime) {
-                try {
-                    bgAudio.currentTime = 0;
-                } catch (_) {}
+                try { bgAudio.currentTime = 0; } catch (_) {}
             }
         }
 
@@ -731,11 +779,11 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             });
         }
 
-        entryScreen.addEventListener('click', () => {
+        entryScreen.addEventListener("click", () => {
             hasEntered = true;
             shouldResumeOnReturn = true;
             playAudio();
-            entryScreen.classList.add('hidden');
+            entryScreen.classList.add("hidden");
             if (!embersActive) {
                 embersActive = true;
                 initEmbers(28);
@@ -743,93 +791,87 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             }
         });
 
-        // Ferma l'MP3 quando si esce dalla pagina o si cambia scheda (inclusa webview Instagram)
         function handlePageExit() {
-            if (!bgAudio.paused) {
-                shouldResumeOnReturn = true;
-            }
+            if (!bgAudio.paused) shouldResumeOnReturn = true;
             stopAudio(false);
         }
 
-        document.addEventListener('visibilitychange', () => {
+        document.addEventListener("visibilitychange", () => {
             if (document.hidden) {
                 handlePageExit();
-            } else if (hasEntered && shouldResumeOnReturn && !document.body.classList.contains('panel-open')) {
+            } else if (hasEntered && shouldResumeOnReturn && !document.body.classList.contains("panel-open")) {
                 playAudio();
             }
         });
 
-        window.addEventListener('pagehide', () => {
+        window.addEventListener("pagehide", () => {
             shouldResumeOnReturn = false;
             stopAudio(true);
         }, { capture: true });
 
-        window.addEventListener('freeze', () => {
+        window.addEventListener("freeze", () => {
             handlePageExit();
         }, { capture: true });
 
-        window.addEventListener('beforeunload', () => {
+        window.addEventListener("beforeunload", () => {
             shouldResumeOnReturn = false;
             stopAudio(true);
         });
 
-        // Ferma subito anche al click su link esterni (WhatsApp / Instagram)
-        document.querySelectorAll('a[href]').forEach((link) => {
-            link.addEventListener('click', () => {
+        document.querySelectorAll("a[href]").forEach((link) => {
+            link.addEventListener("click", () => {
                 shouldResumeOnReturn = false;
                 stopAudio(false);
             });
         });
 
-        // Gestione specchietti affiancati BIOGRAPHY e TOP
-        const biographyBtn = document.getElementById('biography-btn');
-        const topBtn = document.getElementById('top-btn');
-        const panelsOverlay = document.getElementById('panels-overlay');
-        const panelBiography = document.getElementById('panel-biography');
-        const panelTop = document.getElementById('panel-top');
+        // Specchietti affiancati
+        const panelsOverlay = document.getElementById("panels-overlay");
+        const panelBiography = document.getElementById("panel-biography");
+        const panelTop = document.getElementById("panel-top");
 
         function syncOverlayState() {
-            const bioOpen = panelBiography.classList.contains('active');
-            const topOpen = panelTop.classList.contains('active');
+            const bioOpen = panelBiography.classList.contains("active");
+            const topOpen = panelTop.classList.contains("active");
             const anyOpen = bioOpen || topOpen;
 
-            document.body.classList.toggle('panel-open', anyOpen);
-            panelsOverlay.classList.toggle('active', anyOpen);
-            panelsOverlay.setAttribute('aria-hidden', String(!anyOpen));
-            biographyBtn.setAttribute('aria-expanded', String(bioOpen));
-            topBtn.setAttribute('aria-expanded', String(topOpen));
+            document.body.classList.toggle("panel-open", anyOpen);
+            panelsOverlay.classList.toggle("active", anyOpen);
+            panelsOverlay.setAttribute("aria-hidden", String(!anyOpen));
+            biographyBtn.setAttribute("aria-expanded", String(bioOpen));
+            topBtn.setAttribute("aria-expanded", String(topOpen));
         }
 
         function togglePanel(panelEl) {
-            panelEl.classList.toggle('active');
+            panelEl.classList.toggle("active");
             syncOverlayState();
         }
 
         function closeAllPanels() {
-            panelBiography.classList.remove('active');
-            panelTop.classList.remove('active');
+            panelBiography.classList.remove("active");
+            panelTop.classList.remove("active");
             syncOverlayState();
             if (hasEntered && !document.hidden && shouldResumeOnReturn) {
                 playAudio();
             }
         }
 
-        biographyBtn.addEventListener('click', (e) => {
+        biographyBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             togglePanel(panelBiography);
         });
 
-        topBtn.addEventListener('click', (e) => {
+        topBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             togglePanel(panelTop);
         });
 
-        panelBiography.addEventListener('click', (e) => e.stopPropagation());
-        panelTop.addEventListener('click', (e) => e.stopPropagation());
-        panelsOverlay.addEventListener('click', closeAllPanels);
+        panelBiography.addEventListener("click", (e) => e.stopPropagation());
+        panelTop.addEventListener("click", (e) => e.stopPropagation());
+        panelsOverlay.addEventListener("click", closeAllPanels);
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.body.classList.contains('panel-open')) {
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && document.body.classList.contains("panel-open")) {
                 closeAllPanels();
             }
         });
@@ -837,4 +879,3 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
 
 </body>
 </html>
-```[cite: 2, 5]
