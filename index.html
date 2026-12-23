@@ -288,31 +288,55 @@
         }
 
         .names-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: nowrap;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: end;
             width: 100%;
             max-width: 1000px;
-            gap: 6px;
+            gap: 2px;
             padding: 0 2px;
+        }
+
+        .member-column {
+            min-width: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+
+        .member-top-img {
+            display: block;
+            width: 100%;
+            height: clamp(82px, 24vw, 175px);
+            object-fit: contain;
+            object-position: center bottom;
+            border-radius: 3px;
+            pointer-events: none;
+            user-select: none;
         }
 
         .name-link,
         .name-badge-slot {
-            flex: 0 1 auto;
+            width: 100%;
             min-width: 0;
+            height: clamp(16px, 4vw, 30px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             background: transparent;
             border: none;
             text-decoration: none;
-            font-size: clamp(6px, 1.85vw, 13px);
+            font-size: clamp(5.5px, 1.55vw, 13px);
             font-weight: 800;
             letter-spacing: 0;
             text-transform: uppercase;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
             -webkit-tap-highlight-color: transparent;
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
@@ -327,8 +351,8 @@
             display: block;
             width: auto;
             height: auto;
-            max-width: clamp(44px, 18vw, 130px);
-            max-height: clamp(14px, 3vw, 28px);
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
             pointer-events: none;
             user-select: none;
@@ -485,9 +509,10 @@
             #panels-overlay { padding-top: 108px; }
             body.marquee-hidden #panels-overlay { padding-top: 88px; }
             .next-live-banner { font-size: 12px; }
-            .names-row { gap: 20px; padding: 0 20px; }
-            .name-link { font-size: 15px; letter-spacing: 1px; }
-            .member-badge-img { max-width: 170px; max-height: 34px; }
+            .names-row { gap: 6px; padding: 0 8px; }
+            .member-top-img { height: 175px; }
+            .name-link, .name-badge-slot { height: 34px; }
+            .name-link { font-size: 14px; letter-spacing: 1px; }
             .panel-trigger { font-size: 13px; letter-spacing: 1.8px; }
             footer { font-size: 13px; }
             .footer-ig-icon,
@@ -575,12 +600,12 @@
             whatsappUrl: "https://wa.me/393806815558",
             whatsappLogo: "assets/whatsapp.png",
 
-            // Formazione: un solo posto per nome, link e immagine opzionale
+            // Formazione: immagineSopra (assets/1.png..4.png), nome, link e logo opzionale al posto del link
             membri: [
-                { nome: "SEBASTIANO SCITTARELLI", url: "https://www.instagram.com/sebastianoscittarelli/", immagine: "" },
-                { nome: "LORENZO MIGNANELLI", url: "https://www.instagram.com/lory.mick/", immagine: "assets/lore.png" },
-                { nome: "ZEDJAY", url: "https://www.instagram.com/zamakazedjay/", immagine: "" },
-                { nome: "IVO DI TRAGLIA", url: "https://www.instagram.com/ivoditraglia/", immagine: "" }
+                { nome: "SEBASTIANO SCITTARELLI", url: "https://www.instagram.com/sebastianoscittarelli/", immagineSopra: "assets/1.png", immagine: "" },
+                { nome: "LORENZO MIGNANELLI", url: "https://www.instagram.com/lory.mick/", immagineSopra: "assets/2.png", immagine: "assets/lore.png" },
+                { nome: "ZEDJAY", url: "https://www.instagram.com/zamakazedjay/", immagineSopra: "assets/3.png", immagine: "" },
+                { nome: "IVO DI TRAGLIA", url: "https://www.instagram.com/ivoditraglia/", immagineSopra: "assets/4.png", immagine: "" }
             ],
 
             // Specchietti in alto: il titolo aggiorna sia il bottone sia l'intestazione del pannello
@@ -669,16 +694,35 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
         document.getElementById("top-title").textContent = topTitle;
         document.getElementById("top-text").textContent = CONFIG.schede.top.testo.trim();
 
-        // Formazione
+        // Formazione: 4 colonne uguali su un'unica linea con immagine adattiva sopra
         const namesRow = document.getElementById("names-row");
-        CONFIG.membri.forEach((membro) => {
+        CONFIG.membri.forEach((membro, idx) => {
+            const col = document.createElement("div");
+            col.className = "member-column";
+
+            const topImgSrc = (membro.immagineSopra || `assets/${idx + 1}.png`).trim();
+            let topImgEl = null;
+            if (topImgSrc) {
+                const topProbe = new Image();
+                topProbe.onload = () => {
+                    topImgEl = document.createElement("img");
+                    topImgEl.src = topImgSrc;
+                    topImgEl.alt = membro.nome;
+                    topImgEl.className = "member-top-img";
+                    col.prepend(topImgEl);
+                };
+                topProbe.src = topImgSrc;
+            }
+
             const link = document.createElement("a");
             link.href = membro.url;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.className = "name-link textured-text";
             link.textContent = membro.nome;
-            namesRow.appendChild(link);
+            col.appendChild(link);
+
+            namesRow.appendChild(col);
 
             if (membro.immagine) {
                 const probe = new Image();
@@ -691,6 +735,7 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
                     img.className = "member-badge-img";
                     slot.appendChild(img);
                     link.replaceWith(slot);
+                    if (topImgEl) topImgEl.remove();
                 };
                 probe.src = membro.immagine;
             }
