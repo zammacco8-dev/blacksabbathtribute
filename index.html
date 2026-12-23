@@ -326,19 +326,33 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 2px;
             background: transparent;
             border: none;
             text-decoration: none;
-            font-size: clamp(5.5px, 1.55vw, 13px);
+            font-size: clamp(4.8px, 1.25vw, 12px);
             font-weight: 800;
             letter-spacing: 0;
             text-transform: uppercase;
             white-space: nowrap;
             overflow: hidden;
-            text-overflow: ellipsis;
             text-align: center;
             -webkit-tap-highlight-color: transparent;
             transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .member-name-text {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .member-ig-icon {
+            flex: 0 0 auto;
+            width: clamp(7px, 1.9vw, 12px);
+            height: clamp(7px, 1.9vw, 12px);
+            display: block;
+            fill: #ffffff !important;
         }
 
         .name-link:active,
@@ -511,8 +525,9 @@
             .next-live-banner { font-size: 12px; }
             .names-row { gap: 6px; padding: 0 8px; }
             .member-top-img { height: 175px; }
-            .name-link, .name-badge-slot { height: 34px; }
-            .name-link { font-size: 14px; letter-spacing: 1px; }
+            .name-link, .name-badge-slot { height: 34px; gap: 4px; }
+            .name-link { font-size: 13px; letter-spacing: 0.6px; }
+            .member-ig-icon { width: 13px; height: 13px; }
             .panel-trigger { font-size: 13px; letter-spacing: 1.8px; }
             footer { font-size: 13px; }
             .footer-ig-icon,
@@ -694,7 +709,18 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
         document.getElementById("top-title").textContent = topTitle;
         document.getElementById("top-text").textContent = CONFIG.schede.top.testo.trim();
 
-        // Formazione: 4 colonne uguali su un'unica linea con immagine adattiva sopra
+        function createInstagramIcon() {
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("class", "member-ig-icon");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("aria-hidden", "true");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z");
+            svg.appendChild(path);
+            return svg;
+        }
+
+        // Formazione: 4 colonne uguali su un'unica linea con immagine adattiva sopra e icona IG bianca a destra
         const namesRow = document.getElementById("names-row");
         CONFIG.membri.forEach((membro, idx) => {
             const col = document.createElement("div");
@@ -719,7 +745,13 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.className = "name-link textured-text";
-            link.textContent = membro.nome;
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "member-name-text";
+            nameSpan.textContent = membro.nome;
+            link.appendChild(nameSpan);
+            link.appendChild(createInstagramIcon());
+
             col.appendChild(link);
 
             namesRow.appendChild(col);
