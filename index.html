@@ -270,7 +270,6 @@
             padding: 0 2px;
         }
 
-        .whatsapp-text-link,
         .biography-trigger {
             background: transparent;
             border: none;
@@ -287,23 +286,10 @@
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
-        .whatsapp-text-link:active,
-        .whatsapp-text-link:hover,
         .biography-trigger:active,
         .biography-trigger:hover {
             opacity: 0.78;
             transform: scale(1.03);
-        }
-
-        .whatsapp-logo-img {
-            display: block;
-            width: auto;
-            height: auto;
-            max-width: clamp(92px, 26vw, 175px);
-            max-height: clamp(22px, 4.5vw, 34px);
-            object-fit: contain;
-            pointer-events: none;
-            user-select: none;
         }
 
         footer {
@@ -321,7 +307,8 @@
             background: rgba(0, 0, 0, 0.65);
         }
 
-        .footer-ig-link {
+        .footer-ig-link,
+        .footer-wa-link {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -336,7 +323,9 @@
         }
 
         .footer-ig-link:hover,
-        .footer-ig-link:active {
+        .footer-ig-link:active,
+        .footer-wa-link:hover,
+        .footer-wa-link:active {
             opacity: 0.75;
             transform: scale(1.1);
         }
@@ -346,6 +335,13 @@
             height: 13px;
             display: block;
             fill: #ffffff !important;
+        }
+
+        .footer-wa-icon {
+            width: 13px;
+            height: 13px;
+            display: block;
+            object-fit: contain;
         }
 
         /* Overlay biografia: niente sfondo, niente bordi, testo libero */
@@ -422,11 +418,10 @@
             .names-row { gap: 20px; padding: 0 20px; }
             .name-link { font-size: 15px; letter-spacing: 1px; }
             .member-badge-img { max-width: 170px; max-height: 34px; }
-            .whatsapp-text-link,
             .biography-trigger { font-size: 13px; letter-spacing: 1.8px; }
-            .whatsapp-logo-img { max-width: 210px; max-height: 38px; }
             footer { font-size: 13px; }
-            .footer-ig-icon { width: 14px; height: 14px; }
+            .footer-ig-icon,
+            .footer-wa-icon { width: 14px; height: 14px; }
         }
     </style>
 </head>
@@ -461,9 +456,6 @@
             </div>
 
             <div class="actions-row">
-                <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" id="whatsapp-link" class="whatsapp-text-link textured-text" data-replace-image="assets/whatsapp.png" aria-label="Contattaci su WhatsApp">
-                    Contattaci su whatsapp
-                </a>
                 <button type="button" id="biography-btn" class="biography-trigger textured-text" aria-expanded="false" aria-controls="biography-overlay">
                     BIOGRAPHY
                 </button>
@@ -476,6 +468,9 @@
                 <svg class="footer-ig-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/>
                 </svg>
+            </a>
+            <a href="https://wa.me/393806815558" target="_blank" rel="noopener noreferrer" id="whatsapp-link" class="footer-wa-link" data-replace-image="assets/whatsapp.png" aria-label="Contattaci su WhatsApp">
+                <img src="assets/whatsapp.png" alt="WhatsApp" class="footer-wa-icon">
             </a>
             <span class="textured-text">| Black Sabbath tribute band</span>
         </footer>
@@ -559,18 +554,15 @@ Con una nuova formazione, la band affronta il repertorio storico con rispetto fi
             probe.src = imgSrc;
         });
 
-        // Se esiste assets/whatsapp.png, sostituisce la scritta WhatsApp con il logo mantenendo il link
+        // Se assets/whatsapp.png non esiste, nasconde il link nel footer senza lasciare riquadri rotti
         const whatsappLink = document.getElementById('whatsapp-link');
         if (whatsappLink) {
-            const waImgSrc = whatsappLink.getAttribute('data-replace-image');
-            if (waImgSrc) {
+            const waImg = whatsappLink.querySelector('img');
+            const waImgSrc = whatsappLink.getAttribute('data-replace-image') || (waImg && waImg.getAttribute('src'));
+            if (waImgSrc && waImg) {
                 const waProbe = new Image();
-                waProbe.onload = () => {
-                    const waImg = document.createElement('img');
-                    waImg.src = waImgSrc;
-                    waImg.alt = 'Contattaci su WhatsApp';
-                    waImg.className = 'whatsapp-logo-img';
-                    whatsappLink.replaceChildren(waImg);
+                waProbe.onerror = () => {
+                    whatsappLink.style.display = 'none';
                 };
                 waProbe.src = waImgSrc;
             }
